@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f2eb">
+<title>Studio Review · Guebikinin</title>
+<style>
+  :root { color-scheme: light; --paper: #f4f2eb; --ink: #202c28; --muted: #51615a; --line: #d4dcd3; --green: #174e3f; --white: #fff; font: 1rem/1.5 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { width: min(calc(100% - 2rem), 68rem); margin: 1.75rem auto; }
+  .tag { margin: 0; color: var(--green); font-size: .78rem; font-weight: 800; letter-spacing: .14em; }
+  h1 { margin: .1em 0 0; font: 700 clamp(2rem, 6vw, 3.25rem)/1.1 Georgia, serif; letter-spacing: -.035em; }
+  p { margin: .35rem 0 0; }
+  .intro, small { color: var(--muted); }
+  .studio { display: grid; gap: .85rem; margin-top: 1.15rem; }
+  .card { min-width: 0; padding: 1rem; background: var(--white); border: 1px solid var(--line); border-radius: .85rem; }
+  .stage { display: grid; gap: .5rem; align-content: start; margin: 0; }
+  .art { position: relative; overflow: hidden; border-radius: .45rem; background: #e9efe8; display: grid; place-items: center; }
+  .canvas-wrap { position: relative; width: min(100%, calc(82vh * 900 / 1600)); }
+  canvas { display: block; width: 100%; height: auto; }
+  canvas:focus-visible { outline-offset: -4px; }
+  .grip { position: absolute; left: 16.1111%; top: 5.5625%; width: 67.7778%; height: 71.625%; touch-action: none; cursor: grab; border-radius: 8.2% / 4.36%; }
+  .grip[hidden] { display: none; }
+  .grip:hover, .grip:active { outline: 2px dashed #174e3f; outline-offset: -2px; box-shadow: 0 0 0 2px white; }
+  .grip:active { cursor: grabbing; }
+  figcaption { font-size: .82rem; color: var(--muted); }
+  .field { display: grid; gap: .25rem; min-width: 0; }
+  .field label, legend, .heading, .field-label { font-size: .9rem; font-weight: 750; }
+  .heading { margin: 0 0 .55rem; }
+  input, button, select { font: inherit; color: inherit; }
+  input:not([type=checkbox], [type=range], [type=color], [type=file]), button, select { min-width: 0; min-height: 44px; border: 1px solid #aab9af; border-radius: .5rem; background: var(--white); }
+  input[type=text], select { width: 100%; padding: .5rem .65rem; }
+  select { cursor: pointer; }
+  input[type=color] { width: 3rem; height: 44px; padding: .25rem; border: 1px solid #aab9af; border-radius: .5rem; background: var(--white); cursor: pointer; }
+  input[type=checkbox], input[type=range] { accent-color: var(--green); }
+  input[type=range] { width: 100%; min-height: 44px; margin: 0; }
+  input[type=range]:disabled { opacity: .45; }
+  input[aria-invalid=true] { border-color: #a12816; }
+  button { padding: .45rem .65rem; cursor: pointer; font-weight: 650; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
+  button:not(:disabled):hover { border-color: var(--green); }
+  :focus-visible { outline: 3px solid #2868b2; outline-offset: 2px; }
+  fieldset { min-width: 0; border: 0; padding: 0; margin: 0 0 .8rem; }
+  legend { margin-bottom: .4rem; padding: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .upload-card { display: grid; gap: .55rem; }
+  .upload-card.dragging { border-color: var(--green); box-shadow: 0 0 0 2px #cfe0d3; }
+  .drop { display: flex; gap: .7rem; align-items: center; padding: .8rem; border: 1.5px dashed #9fb2a6; border-radius: .65rem; background: #f7faf6; cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .drop[hidden] { display: none; }
+  .drop:hover { border-color: var(--green); background: #edf5ee; }
+  .drop.dragging { border-style: solid; border-color: var(--green); background: #edf5ee; }
+  #file:focus-visible + .drop { outline: 3px solid #2868b2; outline-offset: 2px; }
+  #file:focus-visible ~ .file-info .btn { outline: 3px solid #2868b2; outline-offset: 2px; }
+  .drop svg { flex: none; width: 1.7rem; height: 1.7rem; color: var(--green); }
+  .drop strong { display: block; font-size: .92rem; }
+  .drop small { display: block; font-size: .8rem; }
+  .file-info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .6rem; align-items: center; }
+  .file-info[hidden] { display: none; }
+  .file-info img { width: 3.2rem; height: 3.2rem; object-fit: cover; border-radius: .4rem; border: 1px solid var(--line); background: #e9efe8; }
+  .file-info .meta { min-width: 0; display: grid; }
+  .file-info strong { font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-info small { font-size: .78rem; }
+  .file-actions { grid-column: 2; display: flex; gap: .35rem; flex-wrap: wrap; }
+  .file-actions .btn, .file-actions button { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .6rem; border: 1px solid #aab9af; border-radius: .5rem; background: var(--white); font-size: .85rem; font-weight: 650; cursor: pointer; }
+  .file-actions .btn:hover, .file-actions button:hover { border-color: var(--green); }
+  .text-style { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; margin-top: .55rem; }
+  .size-readout { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8rem; }
+  .size-row { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+  #reset { width: 100%; }
+  .primary { background: var(--green); color: white; border-color: var(--green); }
+  .wide { width: 100%; min-height: 48px; }
+  .notice { min-height: 1.2em; margin: .1rem 0; color: #8b3c17; font-size: .82rem; }
+  #file-error:empty { display: none; }
+  @media (min-width: 50rem) {
+    .studio { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+    .upload-card { grid-column: 2; grid-row: 1; }
+    .stage { grid-column: 1; grid-row: 1 / span 2; }
+    .controls { grid-column: 2; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="tag">GUEBIKININ / ALAT KERJA</p>
+    <h1>Studio Review</h1>
+    <p class="intro">Masukkan screenshot yang sudah disensor, isi keterangan, unduh PNG.</p>
+  </header>
+  <div class="studio">
+    <div class="card upload-card" id="upload-card">
+      <span class="field-label" id="file-label">Screenshot chat</span>
+      <input id="file" class="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="file-label">
+      <label class="drop" id="drop" for="file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 2.5-2.5L20 17"/></svg>
+        <span><strong>Pilih screenshot</strong><small>Klik, tempel (Ctrl+V), atau tarik gambar ke sini</small></span>
+      </label>
+      <div class="file-info" id="file-info" hidden>
+        <img id="thumb" alt="">
+        <div class="meta"><strong id="file-name"></strong><small id="file-dims"></small></div>
+        <div class="file-actions">
+          <label class="btn" for="file">Ganti</label>
+          <button type="button" id="remove">Hapus</button>
+        </div>
+      </div>
+      <small class="notice" id="file-error" aria-live="polite"></small>
+    </div>
+    <figure class="stage card">
+      <h2 class="heading">Pratinjau</h2>
+      <div class="art">
+        <div class="canvas-wrap">
+          <canvas id="preview" width="900" height="1600" tabindex="0" aria-label="Pratinjau gambar review" aria-describedby="drag-hint">Pratinjau gambar review.</canvas>
+          <div id="grip" class="grip" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+      <figcaption id="drag-hint">Geser screenshot di dalam bingkai, atau fokuskan pratinjau lalu gunakan tombol panah. Tekan Ctrl+V untuk menempel screenshot.</figcaption>
+    </figure>
+    <section class="controls card" aria-label="Pengaturan review">
+      <fieldset>
+        <legend>Teks keterangan</legend>
+        <div class="field">
+          <label for="line1">Baris pertama</label>
+          <input type="text" id="line1" maxlength="70" autocomplete="off" placeholder="Contoh: Citra — Undangan Digital">
+        </div>
+        <div class="field" style="margin-top:.5rem">
+          <label for="line2">Baris kedua</label>
+          <input type="text" id="line2" maxlength="70" autocomplete="off" placeholder="Contoh: guebikinin.com">
+        </div>
+        <div class="text-style">
+          <div class="field">
+            <label for="font">Jenis huruf</label>
+            <select id="font">
+              <option value="rapi">Rapi</option>
+              <option value="klasik">Klasik</option>
+              <option value="tangan">Tulisan tangan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="text-color">Warna teks</label>
+            <input type="color" id="text-color" value="#2f4b7a">
+          </div>
+        </div>
+        <div class="size-row field" style="margin-top:.6rem">
+          <label for="text-size">Ukuran teks</label>
+          <output class="size-readout" id="text-size-readout" for="text-size" aria-hidden="true">30 px</output>
+        </div>
+        <input type="range" id="text-size" min="18" max="44" step="1" value="30">
+      </fieldset>
+      <fieldset>
+        <legend>Posisi screenshot</legend>
+        <div class="size-row field">
+          <label for="zoom">Ukuran gambar</label>
+          <output class="size-readout" id="zoom-readout" for="zoom" aria-hidden="true">100%</output>
+        </div>
+        <input type="range" id="zoom" min="100" max="300" step="2" value="100" disabled>
+        <button type="button" id="reset" disabled>Pusatkan ulang</button>
+      </fieldset>
+      <p class="notice" id="warning" role="status"></p>
+      <button type="button" class="primary wide" id="download" disabled>Unduh PNG</button>
+    </section>
+  </div>
+</main>
+<script src="template-data.js"></script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const canvas = get('preview');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Geometri mengikuti "template review.jpeg" (900x1600).
+  const FRAME = { x: 145, y: 89, w: 610, h: 1146, r: 50 };
+  const TEXT = { x: 450, maxWidth: 520, min: 12, lines: [{ input: 'line1', y: 1436 }, { input: 'line2', y: 1485 }] };
+  const FONTS = {
+    rapi: size => `700 ${size}px "Segoe UI", "Trebuchet MS", system-ui, sans-serif`,
+    klasik: size => `700 ${size}px Georgia, "Times New Roman", serif`,
+    tangan: size => `400 ${size}px "Segoe Script", "Ink Free", "Comic Sans MS", cursive`,
+  };
+  const MAX_BYTES = 20 * 1024 * 1024;
+  const ACCEPTED = ['image/png', 'image/jpeg', 'image/webp'];
+
+  const fileInput = get('file'), uploadCard = get('upload-card'), drop = get('drop');
+  const info = get('file-info'), thumb = get('thumb'), fileError = get('file-error');
+  const grip = get('grip'), zoomInput = get('zoom'), resetButton = get('reset');
+  const textSize = get('text-size'), fontSelect = get('font'), textColor = get('text-color');
+  const downloadButton = get('download'), warning = get('warning');
+
+  let templateReady = false, templateError = '';
+  const templateImage = new Image();
+  templateImage.onload = () => { templateReady = true; draw(); };
+  templateImage.onerror = () => { templateError = 'Template gagal dimuat.'; draw(); };
+  templateImage.src = window.REVIEW_TEMPLATE_SRC || 'template review.jpeg';
+
+  let shot = null; // { image: HTMLImageElement, name: string }
+  let zoom = 100;
+  let centerX = FRAME.x + FRAME.w / 2;
+  let centerY = FRAME.y + FRAME.h / 2;
+  let drag = null;
+  let uploadToken = 0;
+
+  function recenter() {
+    zoom = 100;
+    zoomInput.value = '100';
+    centerX = FRAME.x + FRAME.w / 2;
+    centerY = FRAME.y + FRAME.h / 2;
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (templateReady) ctx.drawImage(templateImage, 0, 0, W, H);
+    const warnings = [];
+    if (templateError) warnings.push(templateError);
+
+    if (shot) {
+      const base = Math.max(FRAME.w / shot.image.naturalWidth, FRAME.h / shot.image.naturalHeight);
+      const scale = base * zoom / 100;
+      const width = shot.image.naturalWidth * scale, height = shot.image.naturalHeight * scale;
+      const halfW = width / 2, halfH = height / 2;
+      // Batasi posisi agar screenshot selalu menutup penuh bingkai.
+      centerX = Math.min(Math.max(centerX, FRAME.x + FRAME.w - halfW), FRAME.x + halfW);
+      centerY = Math.min(Math.max(centerY, FRAME.y + FRAME.h - halfH), FRAME.y + halfH);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(FRAME.x, FRAME.y, FRAME.w, FRAME.h, FRAME.r);
+      ctx.clip();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(shot.image, centerX - halfW, centerY - halfH, width, height);
+      ctx.restore();
+      if (shot.image.naturalWidth < FRAME.w) warnings.push('Resolusi screenshot rendah. Hasil unduhan bisa terlihat pecah.');
+    }
+
+    const size = Number(textSize.value);
+    const family = FONTS[fontSelect.value] || FONTS.rapi;
+    const shrunk = [];
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = textColor.value;
+    for (const [index, line] of TEXT.lines.entries()) {
+      const text = get(line.input).value.trim();
+      if (!text) continue;
+      let fit = size;
+      ctx.font = family(fit);
+      while (fit > TEXT.min && ctx.measureText(text).width > TEXT.maxWidth) {
+        fit -= 1;
+        ctx.font = family(fit);
+      }
+      if (fit < size) shrunk.push(index + 1);
+      ctx.fillText(text, TEXT.x, line.y, TEXT.maxWidth);
+    }
+    if (shrunk.length) warnings.push(`Teks baris ${shrunk.join(' dan ')} dikecilkan otomatis agar muat.`);
+
+    get('zoom-readout').textContent = `${zoom}%`;
+    get('text-size-readout').textContent = `${size} px`;
+    warning.textContent = warnings.join(' ');
+    downloadButton.disabled = !shot || !templateReady;
+    grip.hidden = !shot;
+    zoomInput.disabled = resetButton.disabled = !shot;
+  }
+
+  function clearShot() {
+    uploadToken += 1;
+    shot = null;
+    drag = null;
+    thumb.removeAttribute('src');
+    info.hidden = true;
+    drop.hidden = false;
+    fileError.textContent = '';
+    recenter();
+  }
+
+  function acceptFile(file) {
+    if (!file) return;
+    if (!ACCEPTED.includes(file.type)) {
+      fileError.textContent = 'File harus berupa gambar PNG, JPG, atau WebP.';
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      fileError.textContent = 'Ukuran gambar terlalu besar (maksimal 20 MB).';
+      return;
+    }
+    const token = ++uploadToken;
+    const reader = new FileReader();
+    reader.onerror = () => { if (token === uploadToken) fileError.textContent = 'Gambar tidak dapat dibaca. Coba file lain.'; };
+    reader.onload = () => {
+      if (token !== uploadToken) return;
+      const image = new Image();
+      image.onerror = () => { if (token === uploadToken) fileError.textContent = 'Gambar tidak dapat dibaca. Coba file PNG atau JPG lain.'; };
+      image.onload = () => {
+        if (token !== uploadToken) return;
+        if (!image.naturalWidth || !image.naturalHeight) {
+          fileError.textContent = 'Gambar kosong atau rusak.';
+          return;
+        }
+        shot = { image, name: file.name };
+        thumb.src = reader.result;
+        thumb.alt = `Pratinjau ${file.name}`;
+        get('file-name').textContent = file.name;
+        get('file-dims').textContent = `${image.naturalWidth} × ${image.naturalHeight} px`;
+        drop.hidden = true;
+        info.hidden = false;
+        fileError.textContent = '';
+        recenter();
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  fileInput.addEventListener('change', () => {
+    const [file] = fileInput.files;
+    fileInput.value = '';
+    if (file) acceptFile(file);
+  });
+  get('remove').onclick = clearShot;
+
+  // Tarik & lepas file ke kartu upload.
+  for (const type of ['dragenter', 'dragover']) {
+    uploadCard.addEventListener(type, event => {
+      event.preventDefault();
+      if (event.dataTransfer?.types.includes('Files')) {
+        uploadCard.classList.add('dragging');
+        drop.classList.add('dragging');
+      }
+    });
+  }
+  uploadCard.addEventListener('dragleave', event => {
+    if (!uploadCard.contains(event.relatedTarget)) {
+      uploadCard.classList.remove('dragging');
+      drop.classList.remove('dragging');
+    }
+  });
+  uploadCard.addEventListener('drop', event => {
+    event.preventDefault();
+    uploadCard.classList.remove('dragging');
+    drop.classList.remove('dragging');
+    const files = event.dataTransfer?.files;
+    if (files?.length) acceptFile(files[0]);
+  });
+
+  // Tempel screenshot dari clipboard (Ctrl+V).
+  document.addEventListener('paste', event => {
+    const items = event.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        event.preventDefault();
+        const file = item.getAsFile();
+        if (file) acceptFile(file);
+        break;
+      }
+    }
+  });
+
+  zoomInput.addEventListener('input', () => { zoom = Number(zoomInput.value); draw(); });
+  resetButton.onclick = recenter;
+  for (const input of [get('line1'), get('line2'), textSize, fontSelect, textColor]) {
+    input.addEventListener('input', draw);
+    input.addEventListener('change', draw);
+  }
+
+  canvas.addEventListener('keydown', event => {
+    if (!shot || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 20 : 4;
+    if (event.key === 'ArrowLeft') centerX -= step;
+    if (event.key === 'ArrowRight') centerX += step;
+    if (event.key === 'ArrowUp') centerY -= step;
+    if (event.key === 'ArrowDown') centerY += step;
+    draw();
+  });
+
+  grip.addEventListener('pointerdown', event => {
+    if (!shot || event.button !== 0 || drag) return;
+    drag = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY, centerX, centerY, scale: W / canvas.getBoundingClientRect().width };
+    grip.setPointerCapture(event.pointerId);
+  });
+  grip.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    centerX = drag.centerX + (event.clientX - drag.clientX) * drag.scale;
+    centerY = drag.centerY + (event.clientY - drag.clientY) * drag.scale;
+    draw();
+  });
+  grip.addEventListener('lostpointercapture', () => { drag = null; });
+  grip.addEventListener('pointercancel', () => { drag = null; });
+
+  downloadButton.onclick = () => {
+    const anchor = document.createElement('a');
+    anchor.href = canvas.toDataURL('image/png');
+    anchor.download = 'review.png';
+    anchor.click();
+  };
+
+  draw();
+})();
+</script>
+</body>
+</html>
